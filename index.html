@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Management Console</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{
+background:#0b0120;
+color:#fff;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+/* ================= LOGIN & LOCK ================= */
+
+.screen{
+position:fixed;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+background:#0b0120;
+z-index:1000;
+}
+
+.card{
+width:95%;
+max-width:500px;
+background:#130033;
+padding:40px;
+border:1px solid #8f00ff;
+box-shadow:0 0 40px rgba(143,0,255,.4);
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+background:#0b0120;
+border:1px solid #8f00ff;
+color:#fff;
+}
+
+button{
+width:100%;
+padding:14px;
+background:#8f00ff;
+border:none;
+color:#fff;
+font-weight:700;
+cursor:pointer;
+}
+
+h2{margin-bottom:25px;text-align:center}
+
+.lock-timer{
+font-size:20px;
+text-align:center;
+color:#8f00ff;
+margin-top:20px;
+}
+
+/* ================= ADMIN PANEL ================= */
+
+#adminPanel{
+display:none;
+width:100%;
+padding:40px 20px;
+max-width:1000px;
+margin:auto;
+}
+
+.section{
+background:#130033;
+padding:25px;
+margin-bottom:30px;
+border:1px solid #8f00ff;
+box-shadow:0 0 20px rgba(143,0,255,.3);
+}
+
+.section h3{
+margin-bottom:20px;
+color:#8f00ff;
+}
+
+.row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+@media(max-width:768px){
+.row{grid-template-columns:1fr}
+}
+
+textarea{
+width:100%;
+padding:12px;
+background:#0b0120;
+border:1px solid #8f00ff;
+color:#fff;
+min-height:100px;
+}
+
+.submit-btn{
+margin-top:20px;
+background:#4a00e0;
+}
+
+.small-note{
+font-size:12px;
+color:#aaa;
+margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen">
+<div class="card">
+<h2>Admin Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="handleLogin()">Login</button>
+</div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen" class="screen" style="display:none;">
+<div class="card">
+<h2>Access Locked</h2>
+<p style="text-align:center;">You can login again in:</p>
+<div class="lock-timer" id="countdown"></div>
+</div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+
+<h2 style="margin-bottom:30px;">Admin Management Console</h2>
+
+<form id="adminForm">
+
+<!-- PRODUCTS SECTION -->
+<div class="section">
+<h3>Products (Add / Remove Max 2)</h3>
+
+<div class="row">
+<div>
+<input placeholder="Product 1 ID">
+<input placeholder="Title">
+<input placeholder="Subtitle">
+<input placeholder="Category">
+<input placeholder="Price">
+<input placeholder="Image Path">
+<select>
+<option>Featured: False</option>
+<option>Featured: True</option>
+</select>
+</div>
+
+<div>
+<input placeholder="Product 2 ID">
+<input placeholder="Title">
+<input placeholder="Subtitle">
+<input placeholder="Category">
+<input placeholder="Price">
+<input placeholder="Image Path">
+<select>
+<option>Featured: False</option>
+<option>Featured: True</option>
+</select>
+</div>
+</div>
+
+</div>
+
+<!-- COUPONS SECTION -->
+<div class="section">
+<h3>Coupons (Add / Remove Max 2)</h3>
+
+<div class="row">
+<div>
+<input placeholder="Coupon 1 Code">
+<select>
+<option>Percentage</option>
+<option>Fixed</option>
+</select>
+<input placeholder="Value">
+<select>
+<option>Active: True</option>
+<option>Active: False</option>
+</select>
+<input placeholder="Expires (YYYY-MM-DD)">
+<input placeholder="Minimum Amount">
+<input placeholder="Products (all or ID)">
+<input placeholder="Creator (optional)">
+<input placeholder="Commission %">
+</div>
+
+<div>
+<input placeholder="Coupon 2 Code">
+<select>
+<option>Percentage</option>
+<option>Fixed</option>
+</select>
+<input placeholder="Value">
+<select>
+<option>Active: True</option>
+<option>Active: False</option>
+</select>
+<input placeholder="Expires (YYYY-MM-DD)">
+<input placeholder="Minimum Amount">
+<input placeholder="Products (all or ID)">
+<input placeholder="Creator (optional)">
+<input placeholder="Commission %">
+</div>
+</div>
+
+</div>
+
+<button class="submit-btn">Submit Request</button>
+<p class="small-note">This request will be reviewed and processed manually.</p>
+
+</form>
+</div>
+
+<script>
+const LOCK_DAYS = 7;
+const STORAGE_KEY = "adminLastLogin";
+
+const correctUsername = "const.abrar";
+const correctPassword = "2!7av@12Iwzg28";
+const secretPassword = "s@4abiA49An&3eOdVnk8a3bk";
+
+const lastLogin = localStorage.getItem(STORAGE_KEY);
+
+function handleLogin(){
+const user=document.getElementById("username").value.trim();
+const pass=document.getElementById("password").value.trim();
+
+if(pass===secretPassword){
+document.getElementById("loginScreen").style.display="none";
+document.getElementById("adminPanel").style.display="block";
+return;
+}
+
+if(user===correctUsername && pass===correctPassword){
+localStorage.setItem(STORAGE_KEY,Date.now());
+location.reload();
+}else{
+alert("Invalid credentials");
+}
+}
+
+function startCountdown(unlockTime){
+const el=document.getElementById("countdown");
+function update(){
+const diff=unlockTime-Date.now();
+if(diff<=0){location.reload();return;}
+const d=Math.floor(diff/86400000);
+const h=Math.floor(diff/3600000)%24;
+const m=Math.floor(diff/60000)%60;
+const s=Math.floor(diff/1000)%60;
+el.innerText=d+"d "+h+"h "+m+"m "+s+"s";
+}
+update();
+setInterval(update,1000);
+}
+
+(function(){
+if(!lastLogin){return;}
+const diff=Date.now()-Number(lastLogin);
+const limit=LOCK_DAYS*86400000;
+if(diff<limit){
+document.getElementById("loginScreen").style.display="none";
+document.getElementById("lockScreen").style.display="flex";
+startCountdown(Number(lastLogin)+limit);
+}
+})();
+</script>
+
+</body>
+</html>
